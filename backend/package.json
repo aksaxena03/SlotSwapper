@@ -1,0 +1,33 @@
+{
+  "name": "slotswapper-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "NODE_ENV=production bun dist/index.js",
+    "prisma:generate": "bunx prisma generate",
+    "prisma:migrate": "bunx prisma migrate dev",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@prisma/client": "latest",
+    "@types/cors": "^2.8.19",
+    "@types/ws": "^8.18.1",
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "jsonwebtoken": "^9.0.2",
+    "ws": "^8.18.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^3.0.0",
+    "@types/express": "^5.0.5",
+    "@types/jsonwebtoken": "^9.0.10",
+    "express": "^5.1.0",
+    "prisma": "latest",
+    "typescript": "^5.6.3"
+  }
+}

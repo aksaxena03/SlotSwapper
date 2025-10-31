@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EventStatus {
+  BUSY
+  SWAPPABLE
+  SWAP_PENDING
+}
+
+enum SwapStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  events    Event[]
+  sent      SwapRequest[] @relation("sentRequests")
+  received  SwapRequest[] @relation("receivedRequests")
+}
+
+model Event {
+  id        String      @id @default(cuid())
+  title     String
+  startTime DateTime
+  endTime   DateTime
+  status    EventStatus @default(BUSY)
+  userId    String
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  mySwapRequests    SwapRequest[] @relation("mySlot")
+  theirSwapRequests SwapRequest[] @relation("theirSlot")
+
+  @@index([userId])
+  @@index([status])
+}
+
+model SwapRequest {
+  id          String     @id @default(cuid())
+  status      SwapStatus @default(PENDING)
+  mySlotId    String
+  theirSlotId String
+  requesterId String
+  receiverId  String
+  createdAt   DateTime   @default(now())
+
+  mySlot    Event @relation("mySlot", fields: [mySlotId], references: [id], onDelete: Cascade)
+  theirSlot Event @relation("theirSlot", fields: [theirSlotId], references: [id], onDelete: Cascade)
+  requester User  @relation("sentRequests", fields: [requesterId], references: [id], onDelete: Cascade)
+  receiver  User  @relation("receivedRequests", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@index([requesterId])
+  @@index([receiverId])
+  @@index([status])
+}
